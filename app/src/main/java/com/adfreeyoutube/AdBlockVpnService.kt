@@ -30,8 +30,8 @@ class AdBlockVpnService : VpnService() {
     @Volatile
     private var running = false
 
-    private val adDomains: Set<String> by lazy {
-        AdDomainFilter.loadFromAssets(this)
+    private val adFilter: AdDomainFilter by lazy {
+        AdDomainFilter(AdDomainFilter.loadFromAssets(this))
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -72,7 +72,7 @@ class AdBlockVpnService : VpnService() {
                 running = false
                 vpnInterface?.close()
             }
-        }.apply { isInterrupted = false; start() }
+        }.apply { start() }
     }
 
     private fun runDnsLoop(iface: ParcelFileDescriptor) {
@@ -95,7 +95,7 @@ class AdBlockVpnService : VpnService() {
             if (packet.size < 12) continue
 
             val question = DnsParser.questionName(packet)
-            val response = if (question != null && adDomains.matches(question)) {
+            val response = if (question != null && adFilter.matches(question)) {
                 DnsParser.nxdomainResponse(packet)
             } else {
                 // Reenviar al resolver upstream
