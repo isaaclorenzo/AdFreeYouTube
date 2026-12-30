@@ -150,7 +150,7 @@ class AdBlockVpnService : VpnService() {
             0x40, 0x11, // TTL=64, protocolo=UDP(17)
             0x00, 0x00, // checksum IP (0 = aceptado en TUN)
             request.srcIp[0], request.srcIp[1], request.srcIp[2], request.srcIp[3], // destino = origen original
-            0x0A, 0xD3, 0x00, 0x01 // origen = 10.211.0.1 (VPN_ADDRESS)
+            0x0A, 0xD3.toByte(), 0x00, 0x01 // origen = 10.211.0.1 (VPN_ADDRESS)
         )
         val udpHeader = byteArrayOf(
             ((request.dstPort shr 8) and 0xFF).toByte(), (request.dstPort and 0xFF).toByte(), // puerto fuente (53)
