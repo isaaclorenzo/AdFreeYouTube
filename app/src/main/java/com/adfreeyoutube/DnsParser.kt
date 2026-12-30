@@ -53,9 +53,9 @@ object DnsParser {
         // Copiar ID
         response[0] = query[0]
         response[1] = query[1]
-        // Flags: QR=1, RD de la consulta, RD=1, RA=1, RCODE=3 (NXDOMAIN) -> 0x8180
+        // Flags: QR=1, RD de la consulta, RA=1, RCODE=3 (NXDOMAIN) -> 0x8183
         response[2] = 0x81.toByte()
-        response[3] = 0x80.toByte()
+        response[3] = 0x83.toByte()
         // QDCOUNT=1, ANCOUNT=0, NSCOUNT=0, ARCOUNT=0
         response[4] = 0
         response[5] = 1
@@ -67,19 +67,6 @@ object DnsParser {
         response[11] = 0
 
         System.arraycopy(question, 0, response, 12, question.size)
-        return response
-    }
-
-    /**
-     * Ajusta el puerto fuente de la respuesta upstream para que parezca
-     * enviada desde la IP del resolver VPN (la consulta se hizo hacia allá).
-     * En la práctica Android solo mira ID y contenido, pero lo dejamos correcto.
-     */
-    fun fixSourcePort(response: ByteArray, query: ByteArray): ByteArray {
-        if (response.size < 14) return response
-        // El puerto fuente de la respuesta debe ser el puerto destino de la consulta (53)
-        response[12] = 0
-        response[13] = 53
         return response
     }
 }

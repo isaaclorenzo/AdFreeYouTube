@@ -91,34 +91,31 @@ class AdBlockVpnService : VpnService() {
             if (length <= 0) continue
 
             val packet = buffer.copyOfRange(0, length)
-            // Asumimos DNS sobre UDP (lo que usa Android para la resolución normal)
-            if (packet.size < 12) continue
+            // Lo que llega del TUN son paquetes IP/UDP, no DNS puro
+            val request = parseIpUdp(packet) ?: continue
 
-            val question = DnsParser.questionName(packet)
-            val response = if (question != null && adFilter.matches(question)) {
-                DnsParser.nxdomainResponse(packet)
+            val question = DnsParser.questionName(request.dns)
+            val dnsResponse = if (question != null && adFilter.matches(question)) {
+                DnsParser.nxdomainResponse(request.dns)
             } else {
                 // Reenviar al resolver upstream
-                val sendPacket = DatagramPacket(packet, packet.size, upstreamAddress, 53)
+                val sendPacket = DatagramPacket(request.dns, request.dns.size, upstreamAddress, 53)
                 upstream.send(sendPacket)
                 val receiveBuffer = ByteArray(2048)
                 val receivePacket = DatagramPacket(receiveBuffer, receiveBuffer.size)
                 upstream.soTimeout = 3000
                 try {
                     upstream.receive(receivePacket)
+                    receiveBuffer.copyOfRange(0, receivePacket.length)
                 } catch (e: Exception) {
                     // Sin respuesta: contestar NXDOMAIN para no dejar colgados a los apps
-                    if (question != null) DnsParser.nxdomainResponse(packet) else null
-                }?.let {
-                    val data = receiveBuffer.copyOfRange(0, receivePacket.length)
-                    // Reescribir para que parezca enviada desde nuestra IP VPN
-                    DnsParser.fixSourcePort(data, packet)
+                    if (question != null) DnsParser.nxdomainResponse(request.dns) else null
                 }
             }
 
-            if (response != null) {
+            if (dnsResponse != null && dnsResponse.isNotEmpty()) {
                 try {
-                    output.write(response)
+                    output.write(buildResponseIpUdp(dnsResponse, request))
                     output.flush()
                 } catch (e: Exception) {
                     break
@@ -127,6 +124,49 @@ class AdBlockVpnService : VpnService() {
         }
         upstream.close()
     }
+
+    /** Extrae puertos UDP, IP de origen y payload DNS de un paquete IP/UDP leído del TUN. */
+    private fun parseIpUdp(packet: ByteArray): UdpDnsRequest? {
+        if (packet.size < 28) return null
+        if ((packet[0].toInt() shr 4) and 0x0F != 4) return null // solo IPv4
+        val ihl = (packet[0].toInt() and 0x0F) * 4
+        if (ihl < 20 || packet.size < ihl + 8) return null
+        if ((packet[9].toInt() and 0xFF) != 17) return null // solo UDP
+        val srcPort = ((packet[ihl].toInt() and 0xFF) shl 8) or (packet[ihl + 1].toInt() and 0xFF)
+        val dstPort = ((packet[ihl + 2].toInt() and 0xFF) shl 8) or (packet[ihl + 3].toInt() and 0xFF)
+        val srcIp = packet.copyOfRange(12, 16)
+        val dns = packet.copyOfRange(ihl + 8, packet.size)
+        return UdpDnsRequest(srcPort, dstPort, srcIp, dns)
+    }
+
+    /** Reconstruye el paquete IP/UDP de la respuesta DNS para escribirla al TUN. */
+    private fun buildResponseIpUdp(dns: ByteArray, request: UdpDnsRequest): ByteArray {
+        val udpLength = 8 + dns.size
+        val totalLength = 20 + udpLength
+        val ipHeader = byteArrayOf(
+            0x45, 0x00, // IPv4, IHL=5
+            ((totalLength shr 8) and 0xFF).toByte(), (totalLength and 0xFF).toByte(),
+            0x00, 0x00, // identificador, flags/fragmentación
+            0x40, 0x11, // TTL=64, protocolo=UDP(17)
+            0x00, 0x00, // checksum IP (0 = aceptado en TUN)
+            request.srcIp[0], request.srcIp[1], request.srcIp[2], request.srcIp[3], // destino = origen original
+            0x0A, 0xD3, 0x00, 0x01 // origen = 10.211.0.1 (VPN_ADDRESS)
+        )
+        val udpHeader = byteArrayOf(
+            ((request.dstPort shr 8) and 0xFF).toByte(), (request.dstPort and 0xFF).toByte(), // puerto fuente (53)
+            ((request.srcPort shr 8) and 0xFF).toByte(), (request.srcPort and 0xFF).toByte(), // puerto destino
+            ((udpLength shr 8) and 0xFF).toByte(), (udpLength and 0xFF).toByte(),
+            0x00, 0x00 // checksum UDP opcional en IPv4
+        )
+        return ipHeader + udpHeader + dns
+    }
+
+    private data class UdpDnsRequest(
+        val srcPort: Int,
+        val dstPort: Int,
+        val srcIp: ByteArray,
+        val dns: ByteArray
+    )
 
     private fun buildNotification(): Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

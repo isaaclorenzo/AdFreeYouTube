@@ -49,9 +49,9 @@ class DnsParserTest {
         // Mismo ID
         assertEquals(0xAB.toByte(), r[0])
         assertEquals(0xCD.toByte(), r[1])
-        // Flags: QR=1, RCODE=3 (NXDOMAIN) -> 0x8180
+        // Flags: QR=1, RCODE=3 (NXDOMAIN) -> 0x8183
         assertEquals(0x81.toByte(), r[2])
-        assertEquals(0x80.toByte(), r[3])
+        assertEquals(0x83.toByte(), r[3])
         // QDCOUNT=1, resto 0
         assertEquals(0x00.toByte(), r[4])
         assertEquals(0x01.toByte(), r[5])
