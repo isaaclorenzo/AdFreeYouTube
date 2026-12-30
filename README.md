@@ -6,7 +6,7 @@ App Android en **Kotlin nativo** (minSdk 26 = Android 8.0+) que bloquea los anun
 
 1. Al abrir la app comprueba con `PackageManager` que YouTube está instalada (`com.google.android.youtube`). Si no lo está, lo dice en pantalla.
 2. El botón grande "ACTIVAR ANTI-ADS" lanza `AdBlockVpnService` (servicio VPN en primer plano). Android pide permiso de VPN la primera vez.
-3. El servicio levanta una interfaz VPN con DNS propio (`10.211.0.1`) y un hilo que:
+3. El servicio levanta una interfaz VPN con DNS propio (`10.211.0.2`, la única dirección que se enruta por la VPN) y un hilo que:
    - Parsea cada consulta DNS (`DnsParser.questionName`).
    - Si el dominio coincide (por sufijo) con la lista de `assets/ad_domains.txt`, responde **NXDOMAIN** → el anuncio no carga.
    - Si no, reenvía la consulta a **8.8.8.8** y devuelve la respuesta real.
@@ -25,6 +25,7 @@ AdFreeYouTube/
         │   ├── MainActivity.kt       (UI: botón grande + detección de YouTube)
         │   ├── AdBlockVpnService.kt  (VpnService + bucle DNS)
         │   ├── DnsParser.kt          (parseo DNS y respuesta NXDOMAIN)
+        │   ├── IpUdpPacket.kt        (cabeceras IPv4/UDP de los paquetes del TUN)
         │   └── AdDomainFilter.kt     (carga y coincidencia de dominios)
         ├── assets/ad_domains.txt     (lista editable de dominios de ads)
         └── res/ (layout, drawable, strings, themes)
