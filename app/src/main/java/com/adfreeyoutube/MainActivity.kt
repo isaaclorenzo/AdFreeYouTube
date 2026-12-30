@@ -44,7 +44,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleBlocking() {
         if (blocking) {
-            stopService(Intent(this, AdBlockVpnService::class.java))
+            startService(
+                Intent(this, AdBlockVpnService::class.java).setAction(AdBlockVpnService.ACTION_STOP)
+            )
             blocking = false
             updateUi()
         } else {
