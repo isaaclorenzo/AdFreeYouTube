@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anti-Ads YouTube</string>
+    <string name="button_off">🚫 ACTIVAR\nANTI-ADS</string>
+    <string name="button_on">✅ ANTI-ADS\nACTIVO — tocar para parar</string>
+    <string name="youtube_found">YouTube detectado en tu dispositivo ✓</string>
+    <string name="youtube_not_found">No se encontró la app de YouTube instalada. Instálala y vuelve a abrir Anti-Ads YouTube.</string>
+    <string name="vpn_permission_denied">Permiso de VPN denegado. Actívalo desde Ajustes → Conexiones → VPN.</string>
+    <string name="status_idle">Pulsa el botón para bloquear los anuncios de YouTube.</string>
+    <string name="status_blocking">Bloqueando anuncios. YouTube abrirá sin banners ni pre-rolls de terceros.</string>
+</resources>

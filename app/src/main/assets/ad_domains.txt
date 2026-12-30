@@ -1,0 +1,51 @@
+# Lista de dominios de publicidad bloqueados (coincidencia por sufijo).
+# Una línea por dominio; # para comentarios. Añade los que quieras.
+
+# Google / YouTube ads
+doubleclick.net
+googleadservices.com
+googlesyndication.com
+adservice.google.com
+googleadsserving.cn
+2mdn.net
+s0.2mdn.net
+youtube-ui.com
+
+# Redes publicitarias comunes
+adnxs.com
+rubiconproject.com
+pubmatic.com
+openx.net
+criteo.com
+taboola.com
+outbrain.com
+moatads.com
+adsafeprotected.com
+amazon-adsystem.com
+adsrvr.org
+advertising.com
+bidswitch.net
+casalemedia.com
+contextweb.com
+innovid.com
+mathtag.com
+mediamath.com
+openx.com
+revcontent.com
+sharethrough.com
+smaato.com
+spotxchange.com
+tynt.com
+yieldmo.com
+yieldbot.com
+
+# Otras plataformas móviles
+adcolony.com
+applovin.com
+vungle.com
+chartboost.com
+ironsource.com
+inmobi.com
+startapp.com
+flurry.com
+admob.com
