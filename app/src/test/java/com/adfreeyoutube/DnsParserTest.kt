@@ -18,7 +18,7 @@ class DnsParserTest {
         val labels = name.split(".").flatMap { label ->
             listOf(label.length.toByte()) + label.toByteArray(Charsets.US_ASCII)
         }
-        val qname = labels + 0x00
+        val qname = labels + 0x00.toByte()
         val qtail = byteArrayOf(0x00, 0x01, 0x00, 0x01) // QTYPE=A, QCLASS=IN
         return header + qname.toByteArray() + qtail
     }

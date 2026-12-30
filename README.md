@@ -42,6 +42,16 @@ Alternativa sin IDE: con JDK 17 y Gradle 8.x instalados, `gradle :app:assembleDe
 
 Edita `app/src/main/assets/ad_domains.txt`: una línea por dominio, `#` para comentarios. La coincidencia es por sufijo, así que `doubleclick.net` bloquea también `ads.doubleclick.net`, etc. Puedes mergear listas públicas (Hagezi, StevenBlack) convirtiendo cada dominio a una línea.
 
+## Por qué YouTube no detecta este bloqueo (ni te bloquea la cuenta)
+
+El filtrado es **pasivo a nivel de red**: la app no modifica YouTube, no inyecta código ni cambia la UI. YouTube solo ve respuestas DNS, y un NXDOMAIN es indistinguible de un dominio que simplemente no existe. Medidas concretas ya integradas:
+
+- **Lista conservadora**: solo dominios exclusivamente publicitarios. Nunca se bloquean dominios de contenido/UI de YouTube (`youtube.com`, `googlevideo.com`, `ytimg.com`), así la app se comporta "normal" para Google.
+- **Resolver upstream = 8.8.8.8** (el propio Google): las consultas se reenvían sin modificar, por lo que Google ve exactamente las mismas queries que sin la app.
+- **Sin huella en la app**: no hay extensiones ni APK modificadas (las causas reales de baneo en YouTube son las APK mod tipo ReVanced y las extensiones con fingerprint en el DOM).
+
+Regla para ampliar la lista sin riesgos: añade solo dominios que sean **exclusivamente de publicidad**; si dudas, comprueba en una sesión de YouTube normal a qué dominio resuelve antes de bloquearlo.
+
 ## Limitaciones honestas
 
 - YouTube sirve algunos anuncios **desde los mismos dominios que el contenido** (`youtube.com`, `googlevideo.com`). Esos no se pueden bloquear por DNS sin romper el vídeo; la lista cubre los dominios de ads de terceros (pre-roll de otras marcas, banners, anuncios en inicio).

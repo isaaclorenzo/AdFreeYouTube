@@ -9,7 +9,6 @@ adservice.google.com
 googleadsserving.cn
 2mdn.net
 s0.2mdn.net
-youtube-ui.com
 
 # Redes publicitarias comunes
 adnxs.com
@@ -49,3 +48,10 @@ inmobi.com
 startapp.com
 flurry.com
 admob.com
+
+# Notas anti-detección (mantener esta lista conservadora):
+# - Solo dominios que son exclusivamente de publicidad; nunca dominios que
+#   YouTube usa para contenido o UI (youtube.com, googlevideo.com, ytimg.com).
+# - Las consultas DNS se reenvían sin modificar a 8.8.8.8 (resolver de Google),
+#   así el tráfico se ve idéntico al normal para YouTube/Google.
+# - Las respuestas NXDOMAIN son indistinguibles de un dominio que no existe.
