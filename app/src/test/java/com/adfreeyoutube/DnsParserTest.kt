@@ -13,7 +13,7 @@ class DnsParserTest {
             (id shr 8).toByte(), id.toByte(),          // ID
             0x01, 0x00,                                 // flags: estándar, RD=1
             0x00, 0x01,                                 // QDCOUNT=1
-            0x00, 0x00, 0x00, 0x00, 0x00, 0x00          // ANCOUNT/NSCOUNT/ARCOUNT=0 (2 bytes cada uno)
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00       // ANC/NS/AR=0 (6 bytes)
         )
         val parts: List<Byte> = name.split(".").flatMap { label ->
             listOf(label.length.toByte()) + label.toByteArray(Charsets.US_ASCII).toList()
