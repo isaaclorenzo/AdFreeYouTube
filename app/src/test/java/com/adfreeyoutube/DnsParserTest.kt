@@ -15,10 +15,11 @@ class DnsParserTest {
             0x00, 0x01,                                 // QDCOUNT=1
             0x00, 0x00, 0x00, 0x00                      // ANC/NS/AR=0
         )
-        val nameParts: List<Byte> = name.split(".").flatMap { label ->
+        val parts: List<Byte> = name.split(".").flatMap { label ->
             listOf(label.length.toByte()) + label.toByteArray(Charsets.US_ASCII).toList()
-        }
-        val qname = (nameParts + 0x00.toByte()).toByteArrays()
+        } + listOf(0x00.toByte())
+        val qname = ByteArray(parts.size)
+        for (i in parts.indices) qname[i] = parts[i]
         val qtail = byteArrayOf(0x00, 0x01, 0x00, 0x01) // QTYPE=A, QCLASS=IN
         return header + qname + qtail
     }
